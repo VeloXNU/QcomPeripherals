@@ -1,0 +1,9 @@
+sleep 6000
+phase WIFI_SETTINGS
+screenshot qw_home 2 0
+tap 24680 16860 8
+sleep 5000
+screenshot qw_settings 2 0
+sleep 9000
+screenshot qw_settled 2 0
+end_phase

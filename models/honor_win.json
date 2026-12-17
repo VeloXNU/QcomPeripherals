@@ -1,0 +1,46 @@
+{
+    "board": "honor-win",
+    "model": "AAP-AN00",
+    "soc": "sm8850",
+    "codename": "kaanapali",
+    "wifi": "wcn7850",
+    "bluetooth": "wcn7850",
+    "audio_planned": {
+        "soc": "sm8850",
+        "amplifier": "aw882xx",
+        "codec": "wcd939x",
+        "speakers": "1216-dual-stereo"
+    },
+    "peripherals": {
+        "soc": "sm8850",
+        "battery": {
+            "driver": "qcom-pmic-glink",
+            "profile": "high-capacity-10000mah",
+            "design_mah": 10000
+        },
+        "thermal": {
+            "driver": "qcom-tsens-v2",
+            "soc": "sm8850",
+            "active_fan": true
+        },
+        "sensors": {
+            "driver": "adsp-see",
+            "fastrpc": true
+        },
+        "backlight": "dpu-dcs",
+        "haptics": "qcom-hv-haptics",
+        "fingerprint": {
+            "driver": "qcom-ultrasonic-fp",
+            "sensor_type": "ultrasonic",
+            "transport": "qbt-spi",
+            "spi_bus": "qupv3_1_spi0",
+            "spi_base": "0x00a80000",
+            "irq_gpio": 0,
+            "reset_gpio": 0,
+            "zone_norm_x": 500,
+            "zone_norm_y": 825,
+            "zone_radius": 75,
+            "needs_hbm_spot": false
+        }
+    }
+}

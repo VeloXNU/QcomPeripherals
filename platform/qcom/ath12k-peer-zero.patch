@@ -1,0 +1,35 @@
+--- a/dp_peer.c
++++ b/dp_peer.c
+@@ -187 +187,2 @@
+-		list_add(&peer->list, &dp->peers);
++		list_add(&peer->list, &dp->peers);
++		ath12k_info(ab, "station map vdev %u peer %u\n", vdev_id, peer_id);
+@@ -416 +417,4 @@
+-	u16 index;
++	struct ath12k_dp_peer *peer;
++	struct ath12k_dp_link_peer *link;
++	u8 link_id;
++	u16 index;
+@@ -422 +426 @@
+-	if (!peer_id || peer_id >= ATH12K_DP_PEER_ID_INVALID)
++	if (peer_id >= ATH12K_DP_PEER_ID_INVALID)
+@@ -427 +431,18 @@
+-	return rcu_dereference(dp_pdev->dp_hw->dp_peers[index]);
++	peer = rcu_dereference(dp_pdev->dp_hw->dp_peers[index]);
++	if (peer_id || !peer)
++		return peer;
++
++	/* Zero may also mean missing metadata. Only accept a live, explicitly
++	 * mapped non-MLO station on this radio. Never substitute another peer.
++	 */
++	if (peer->is_mlo || peer->peer_id || !peer->sta ||
++	    dp_pdev->hw_link_id >= ATH12K_GROUP_MAX_RADIO)
++		return NULL;
++	link_id = peer->hw_links[dp_pdev->hw_link_id];
++	if (link_id >= ATH12K_NUM_MAX_LINKS)
++		return NULL;
++	link = rcu_dereference(peer->link_peers[link_id]);
++	if (!link || link->peer_id || link->hw_link_id != dp_pdev->hw_link_id ||
++	    link->sta != peer->sta)
++		return NULL;
++	return peer;

@@ -1,0 +1,35 @@
+{
+    "wifi": "wcn7850",
+    "bluetooth": "wcn7850",
+    "audio": {
+        "soc": "sm8650",
+        "amplifier": "aw882xx",
+        "codec": "wcd939x"
+    },
+    "peripherals": {
+        "soc": "sm8650",
+        "battery": {
+            "driver": "qcom-pmic-glink",
+            "profile": "standard"
+        },
+        "thermal": {
+            "driver": "qcom-tsens-v2",
+            "soc": "sm8650"
+        },
+        "sensors": {
+            "driver": "adsp-see",
+            "fastrpc": true
+        },
+        "backlight": "dpu-dcs",
+        "haptics": "none",
+        "fingerprint": {
+            "driver": "qcom-silead-fp",
+            "compatible": "sil,silead_fp",
+            "sensor_type": "capacitive",
+            "qup_id": 3,
+            "rst_gpio": 89,
+            "irq_gpio": 92,
+            "avdd_gpio": 93
+        }
+    }
+}

@@ -1,0 +1,35 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  B00000000000000000000001 = {isa = PBXProject; mainGroup = B00000000000000000000002;
+   compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en, Base);
+   buildConfigurationList = B00000000000000000000008; targets = (B00000000000000000000003,);
+   projectDirPath = ""; projectRoot = ""; };
+  B00000000000000000000002 = {isa = PBXGroup; sourceTree = "<group>"; children = (
+   B00000000000000000000004, B00000000000000000000005, B00000000000000000000006, B00000000000000000000007,); };
+  B00000000000000000000003 = {isa = PBXNativeTarget; name = RadioLoad; productName = RadioLoad;
+   productType = "com.apple.product-type.application"; productReference = B00000000000000000000007;
+   buildConfigurationList = B00000000000000000000009;
+   buildPhases = (B0000000000000000000000A,); buildRules = (); dependencies = (); };
+  B00000000000000000000004 = {isa = PBXFileReference; path = Foreground.m; lastKnownFileType = sourcecode.c.objc; sourceTree = "<group>"; };
+  B00000000000000000000005 = {isa = PBXFileReference; path = RadioLoadCore.h; lastKnownFileType = sourcecode.c.h; sourceTree = "<group>"; };
+  B00000000000000000000006 = {isa = PBXFileReference; path = Info.plist; lastKnownFileType = text.plist.xml; sourceTree = "<group>"; };
+  B00000000000000000000007 = {isa = PBXFileReference; path = RadioLoad.app; explicitFileType = wrapper.application; sourceTree = BUILT_PRODUCTS_DIR; };
+  B00000000000000000000008 = {isa = XCConfigurationList; buildConfigurations = (B0000000000000000000000C,); defaultConfigurationName = Debug; };
+  B00000000000000000000009 = {isa = XCConfigurationList; buildConfigurations = (B0000000000000000000000D,); defaultConfigurationName = Debug; };
+  B0000000000000000000000A = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647;
+   files = (B0000000000000000000000B,); runOnlyForDeploymentPostprocessing = 0; };
+  B0000000000000000000000B = {isa = PBXBuildFile; fileRef = B00000000000000000000004; };
+  B0000000000000000000000C = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+   SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 18.0; CLANG_ENABLE_MODULES = YES;
+   CLANG_ENABLE_OBJC_ARC = YES; GCC_OPTIMIZATION_LEVEL = 2; }; };
+  B0000000000000000000000D = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+   PRODUCT_NAME = RadioLoad; PRODUCT_BUNDLE_IDENTIFIER = org.unixnu.radio.foreground;
+   TARGETED_DEVICE_FAMILY = "1,2"; INFOPLIST_FILE = Info.plist; CODE_SIGN_STYLE = Automatic;
+   QW_HOST = ""; QW_SESSION = ""; OTHER_LDFLAGS = ("-framework", UIKit, "-framework", Foundation, "-framework", CoreBluetooth,); }; };
+ };
+ rootObject = B00000000000000000000001;
+}

@@ -1,0 +1,17 @@
+sleep 6500
+phase WIFI_RECONNECT
+tap 24680 16860 8
+sleep 5000
+tap 4350 5290 8
+sleep 7000
+screenshot qw_autojoin 2 0
+tap 28200 4657 8
+sleep 5000
+screenshot qw_disabled 2 0
+tap 28200 4657 8
+sleep 30000
+screenshot qw_enabled 2 0
+tap 28790 5505 8
+sleep 3000
+screenshot qw_details 2 0
+end_phase

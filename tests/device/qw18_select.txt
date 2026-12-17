@@ -1,0 +1,8 @@
+sleep 6000
+phase WIFI_SELECT
+tap 24680 16860 8
+sleep 5000
+tap 4350 5290 8
+sleep 32000
+screenshot qw_before 2 0
+end_phase

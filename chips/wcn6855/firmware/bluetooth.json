@@ -1,0 +1,17 @@
+{
+  "source": "Ubuntu linux-firmware 20240318.git3b128b60.0ubuntu3.1",
+  "files": {
+    "hpbtfw21.tlv": {
+      "bytes": 154420,
+      "sha256": "f51b72d82606bf4ca1a1772634eda15753fc0824c11f722a3f29682953a78261"
+    },
+    "hpnv21.bin": {
+      "bytes": 6602,
+      "sha256": "293d0280b462c397ab17b5a443aeba893d06c18219b8865d62ba53e08c9befbd"
+    },
+    "hpnv21g.bin": {
+      "bytes": 6442,
+      "sha256": "cafe2d83b670ae0c511b45a6365cd6d35f0e130e65122f3472af96a03738d196"
+    }
+  }
+}

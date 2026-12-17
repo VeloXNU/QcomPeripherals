@@ -1,0 +1,12 @@
+sleep 6000
+phase WIFI_SCAN
+tap 24680 16860 8
+sleep 5000
+tap 4350 5290 8
+sleep 3000
+screenshot qw_wifi_initial 2 0
+sleep 12000
+screenshot qw_wifi_scan 2 0
+sleep 20000
+screenshot qw_wifi_refresh 2 0
+end_phase

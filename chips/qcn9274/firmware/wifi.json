@@ -1,0 +1,14 @@
+{
+  "source": "Ubuntu linux-firmware 20240318.git3b128b60.0ubuntu3.1",
+  "directory": "ath12k/QCN9274/hw2.0",
+  "files": {
+    "firmware-2.bin": {
+      "bytes": 15392824,
+      "sha256": "93e3838fc757dda14b6ca89344bfbe5fdb886654c746c9ee752a1b4e3f167458"
+    },
+    "board-2.bin": {
+      "bytes": 1308544,
+      "sha256": "54b3176313609d1af209a768573843b5a74732835a91144ebf67d93c83480be4"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+sleep 6500
+phase BT_SETTINGS
+tap 24680 16860 8
+sleep 12000
+screenshot qw_bt_sidebar 2 0
+tap 3000 5970 12
+sleep 3000
+tap 3000 5970 12
+sleep 8000
+screenshot qw_bt_panel 2 0
+sleep 22000
+screenshot qw_bt_settled 2 0
+end_phase

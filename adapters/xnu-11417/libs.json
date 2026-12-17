@@ -1,0 +1,10 @@
+[
+    "libArmDTPlatform",
+    "libArmCpu",
+    "desktop-gmu",
+    "libAdreno740",
+    "libPhase3bDisplayHidAes",
+    "libShengSourceStorage",
+    "libQcomXnuUsbDebug",
+    "libQcomUsbLink"
+]
