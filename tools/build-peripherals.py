@@ -11,14 +11,14 @@ root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--ios", required=True, choices=("18", "27"))
 parser.add_argument("--model", required=True, choices=peripheral_models())
+parser.add_argument("--build", choices=("24B156","24A446","22G100"))
 args = parser.parse_args()
 
 model = PeripheralModel(args.model)
 legacy = args.ios == "18"
-out = root / "out" / ("22G100" if legacy else "24A446") / "peripherals" / args.model
+build, objdir, tree = xnu.target(args.ios, args.build)
+out = root / "out" / build / "peripherals" / args.model
 out.mkdir(parents=True, exist_ok=True)
-objdir = xnu.OBJ_DIR if legacy else xnu.KIMI_TREE / "build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837"
-tree = xnu.XNU_SRC if legacy else xnu.KIMI_TREE / ".cache/xnu-work"
 
 inc_dirs = [
     "include",

@@ -148,6 +148,11 @@ bool gAssocModern;
 bool gJoinPending;
 unsigned gScanCursor, gBeaconCursor, gResultsShown;
 ScanCompletion gScan;
+thread_call_t gBeaconFallback;
+bool gBeaconQueued;
+void cancel_beacon_fallback() {
+  __atomic_store_n(&gBeaconQueued, false, __ATOMIC_RELEASE);
+}
 uint64_t gBeaconRefreshMs, gScanClearedMs;
 // When the channels were last scanned on the air and since when the link is up (WifiScanPolicy.h), in ms of the clock that counts sleep.
 qcom_wifi_air gAir;
@@ -211,6 +216,7 @@ void disconnect_user(Leave action = Leave::Network) {
   // The unattended test join (wifi-aj=2) keeps its network: the wireless daemon, which did not make this association, asks to
   // leave it within seconds (run108: joined three times, "link lost: reason 3" four times, no address).
   if (action == Leave::Network && gKeepJoin) { log(6, "wifi-net: a disconnect request is not carried out (wifi-aj=2)"); return; }
+  cancel_beacon_fallback();
   const bool pending = __atomic_exchange_n(&gJoinPending, false, __ATOMIC_ACQ_REL);
   gUserJoin = true; gLinkSuppressed = true; gAssocResult = kAssocFailed;
   // Power-off closes the interface and notifies the supplicant. A separate
@@ -304,6 +310,22 @@ void refresh_idle_beacon_cache() {
   log(6, "wifi-net: refreshing the idle beacon cache");
   qcom_wifi_wake();
 }
+// A beacon-cache read often precedes a channel-specific request by <1 ms.
+// Let the explicit request own the radio. Keep a fallback for cache-only
+// clients and recheck power, link state and freshness on the worker.
+void beacon_fallback(thread_call_param_t, thread_call_param_t) {
+  if (__atomic_exchange_n(&gBeaconQueued, false, __ATOMIC_ACQ_REL))
+    refresh_idle_beacon_cache();
+}
+void queue_beacon_fallback(unsigned delayMs = 100) {
+  if (!gPower || gScan.pending()) return;
+  if (!gBeaconFallback) { refresh_idle_beacon_cache(); return; }
+  if (__atomic_exchange_n(&gBeaconQueued, true, __ATOMIC_ACQ_REL)) return;
+  uint64_t at;
+  clock_interval_to_deadline(delayMs, kMillisecondScale, &at);
+  thread_call_enter_delayed(gBeaconFallback, at);
+}
+
 // A scan answered from the cache finishes after the time a short scan takes: answered at once, the daemon asks again straight away.
 thread_call_t gCachedScan;
 void cached_scan_done(thread_call_param_t, thread_call_param_t) {
@@ -697,6 +719,13 @@ static_assert(sizeof(channels_info) == 10016 &&
 
 bool read_channel_plan(ChannelPlan &plan) {
   if (!plan.read<WirelessStation>()) return false;
+  // Discover once while Wi-Fi is enabled, after the daemon has queried
+  // usable channels. Leave time for its power/association policy to win.
+  // Never send a saved SSID or queue a second sweep on country changes.
+  static bool discovered;
+  if (plan.count && gPower && gBeaconFallback &&
+      !__atomic_exchange_n(&discovered, true, __ATOMIC_ACQ_REL))
+    queue_beacon_fallback(800);
   static unsigned previous = ~0u;
   const unsigned summary = (plan.count << 2) | plan.bands;
   if (__atomic_exchange_n(&previous, summary, __ATOMIC_RELAXED) != summary)
@@ -826,6 +855,7 @@ int apple80211(bool set, apple80211req &rq) {
       const auto policy = qcom_wifi_choose_scan(&gAir, link, now - gLinkUpMs, cache, directed,
                                                  cached, mhz, frequencies, now);
       if (policy == QcomScanDefer) return EBUSY;
+      cancel_beacon_fallback();
       if (policy == QcomScanLookup) return answer_cached_scan(100);
       if (policy == QcomScanCached) return answer_cached_scan(250);
       const auto action = gScan.begin(ScanCompletion::Radio, directed);
@@ -839,6 +869,7 @@ int apple80211(bool set, apple80211req &rq) {
       qcom_wifi_air_mark(&gAir, mhz, frequencies, now);
       qcom_wifi_wake(); return 0; }
     case kAssociate: {
+      cancel_beacon_fallback();
       assoc_parameters a{};
       struct Clear { assoc_parameters &p; ~Clear() { memset(&p, 0, sizeof p); } } clear{a};
       int error = copy_association(rq, a); if (error) return error;
@@ -892,12 +923,13 @@ int apple80211(bool set, apple80211req &rq) {
       }
       return 0; }
     case kScanCacheClear:
+      cancel_beacon_fallback();
       __atomic_store_n(&gScanClearedMs, continuous_ms(), __ATOMIC_RELEASE);
       __atomic_store_n(&gBeaconRefreshMs, 0ULL, __ATOMIC_RELEASE);
       gScanCursor = gBeaconCursor = 0;
       return 0;
     case kLocale: case kPowerSave: case kAuthType: case kCipherKey: return 0;
-    case kAbortScan: gScan.abort(); return 0;
+    case kAbortScan: cancel_beacon_fallback(); gScan.abort(); return 0;
     default: return EOPNOTSUPP;
     }
   }
@@ -939,7 +971,7 @@ int apple80211(bool set, apple80211req &rq) {
     // starts its own iteration and may apply a smaller age limit in userspace.
     unsigned &cursor = type == kBeaconScanCache ? gBeaconCursor : gScanCursor;
     if (type == kBeaconScanCache && !cursor)
-      refresh_idle_beacon_cache();
+      queue_beacon_fallback();
     const auto sampled = continuous_ms();
     nw_bss_info b;
     const int count = nw_wifi_bss_count();
@@ -1281,6 +1313,7 @@ extern "C" void qcom_wifi_net_start(const uint8_t mac[6]) {
 #endif
   memcpy(gMac, mac, 6);
   gGrp = lck_grp_alloc_init("wifi-net", LCK_GRP_ATTR_NULL); gLock = lck_mtx_alloc_init(gGrp, LCK_ATTR_NULL);
+  if (!gBeaconFallback) gBeaconFallback = thread_call_allocate(beacon_fallback, nullptr);
   if (!gCachedScan) gCachedScan = thread_call_allocate(cached_scan_done, nullptr);
   { uint32_t diagnostics = 0; PE_parse_boot_argn("log-wifi", &diagnostics, sizeof diagnostics); gRxProfile = diagnostics != 0; }
 #if QCOM_WIFI_ETHERNET

@@ -82,3 +82,17 @@ def build_compile_cmd(
         ]
     cmd += [*extra, "-MD", "-MF", str(out.with_suffix(".d"))]
     return cmd
+
+
+def target(ios, build=None):
+    """Select matched compile records and headers. Keep earlier pinned SDKs intact."""
+    if ios == "27" and build == "24B156":
+        sdk = location("IOS27_16K", "/Volumes/data/nt01-kit/lanes/ipados-2721-16k/mac")
+        return (build, sdk / "xnu-obj-perf/DEVELOPMENT_ARM64_BCM2837",
+                sdk / "xnu-12377-16k-perf")
+    if ios == "27" and build in (None, "24A446"):
+        return ("24A446", KIMI_TREE / "build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837",
+                KIMI_TREE / ".cache/xnu-work")
+    if ios == "18" and build in (None, "22G100"):
+        return "22G100", OBJ_DIR, XNU_SRC
+    raise ValueError(f"No SDK for iOS {ios} build {build}")

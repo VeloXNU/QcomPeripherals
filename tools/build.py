@@ -31,6 +31,7 @@ parser.add_argument(
 parser.add_argument("--wifi", help="Assert the selected model uses this chip")
 parser.add_argument("--test-ble-service", type=uuid.UUID,
                     help="Count complete reports for one synthetic GATT service in a test kernel")
+parser.add_argument("--build", choices=("24B156","24A446","22G100"))
 args = parser.parse_args()
 if args.audio_only:
     if args.service or args.bt_product or args.trace_bt_exit or args.trace_bt_properties or args.test_ble_service:
@@ -45,13 +46,8 @@ if args.wifi and args.wifi != model.chips["wifi"]:
     parser.error("Wi-Fi chip does not match model")
 model_flags = model.flags()
 legacy = args.ios == "18"
-objdir = (
-    hw.OBJ_DIR
-    if legacy
-    else hw.KIMI_TREE / "build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837"
-)
-xnu = hw.XNU_SRC if legacy else hw.KIMI_TREE / ".cache/xnu-work"
-out = root / "out" / ("22G100" if legacy else "24A446")
+build, objdir, xnu = hw.target(args.ios, args.build)
+out = root / "out" / build
 if args.audio:
     if not legacy or args.module_only:
         parser.error("Use tools/build-audio.py for standalone 18/27 audio objects")
@@ -130,6 +126,21 @@ objects = []
 for f in sources:
     src = root / f
     obj = out / (src.stem + ".o")
+    if build == "24B156" and src.name == "WifiNet.cpp":
+        # IOUserClient in this SDK references the existing board authorization
+        # callback. Preserve its service identity, caller hash and entitlement.
+        import hashlib
+        policy = xnu.parent / "worktree/src/kernel/wifi/Nt01WifiApi.inc"
+        raw = policy.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != "9108770521ca362f304464e282c78d332e738b3c6fa8555766a9df2289b67bc4":
+            raise ValueError("review 24B156 Wi-Fi authorization callback")
+        text = raw.decode()
+        gate = text[text.index('extern "C" bool nt01WifiApiMayOpenService'):]
+        gate = gate.replace("nt01WifiApiInterface", "wifiApiInterface")
+        gate = gate.replace("nt01WifiClientEntitled", "wifiClientEntitled")
+        local = out / src.name
+        local.write_text(src.read_text() + "\n" + gate)
+        src = local
     cmd = hw.build_compile_cmd(
         records[src.suffix == ".cpp"],
         src,

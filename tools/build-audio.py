@@ -13,13 +13,13 @@ root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--ios", required=True, choices=("18", "27"))
 parser.add_argument("--model", required=True, choices=audio_models())
+parser.add_argument("--build", choices=("24B156","24A446","22G100"))
 args = parser.parse_args()
 model = AudioModel(args.model)
 legacy = args.ios == "18"
-out = root / "out" / ("22G100" if legacy else "24A446") / "audio" / args.model
+build, objdir, tree = xnu.target(args.ios, args.build)
+out = root / "out" / build / "audio" / args.model
 out.mkdir(parents=True, exist_ok=True)
-objdir = xnu.OBJ_DIR if legacy else xnu.KIMI_TREE / "build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837"
-tree = xnu.XNU_SRC if legacy else xnu.KIMI_TREE / ".cache/xnu-work"
 paths = ["audio/kernel", "audio/dsp", model.amplifier.parent, model.platform, "platform/qcom/adsp", "platform/sm8550", "models"]
 inc = ["-I" + str(root / p) for p in paths] + ["-I" + str(tree / "osfmk")]
 objects = []
